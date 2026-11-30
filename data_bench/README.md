@@ -59,14 +59,18 @@ Task-specific answer fields:
 - Knowledge-Intensive Reasoning: `short_answer` and `long_answer` contain the
   concise and detailed reference responses.
 
-The evidence images and the full retrieval corpus are not included in this
-directory. `evidence_pages` records the page-level gold references needed to
-evaluate retrieval when the corpus is available.
+The full retrieval corpus is available at
+[sqyang/FinMRAGBench-Corpus](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus).
+It contains 723 report PDFs and 96,549 pages, covering 127 companies across
+10 industries. The dataset includes SEC source links, company and report-period
+coverage, and PDF checksums. See the
+[corpus preparation instructions](../README.md#prepare-the-retrieval-corpus)
+for the download command and expected directory layout.
 
-The annual-report corpus resources and a detailed source manifest will be
-released soon. The manifest will list the industries, companies, and
-annual-report years used in the corpus. Access instructions will be announced
-in the repository's main README.
+Evidence images must be rendered locally from these PDFs. Preserve the PDF
+filenames and page order; the `PAGE` value in `evidence_pages` is 1-based.
+The `YEAR` value is the calendar year of the report period end and may differ
+from the company's fiscal-year label.
 
 ## Loading the Data
 
@@ -99,5 +103,7 @@ The paper page provides the official BibTeX entry:
 ## License
 
 The benchmark annotations are released under the repository's
-[Apache License 2.0](../LICENSE). Original annual reports and model weights are
-distributed separately.
+[Apache License 2.0](../LICENSE). This license does not extend to the third-party
+annual reports; see the
+[corpus rights notice](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus/blob/main/RIGHTS.md).
+Model weights are distributed separately under their respective terms.

@@ -2,7 +2,7 @@
 
 This repository contains the code and benchmark annotations for our paper, **FinMRAGBench: A Realistic and Complex Benchmark for Multi-Modal RAG in Financial Document Analysis**, published in *Findings of the Association for Computational Linguistics: ACL 2026*.
 
-[Paper](https://aclanthology.org/2026.findings-acl.187/) · [PDF](https://aclanthology.org/2026.findings-acl.187.pdf)
+[Paper](https://aclanthology.org/2026.findings-acl.187/) · [PDF](https://aclanthology.org/2026.findings-acl.187.pdf) · [Retrieval corpus](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus)
 
 FinMRAGBench covers five financial document analysis tasks, with questions spanning multiple pages and documents. We also provide FinMRAGAgent, which uses retrieval and Python computation in iterative reasoning, along with scripts for question-answer synthesis and chain-of-thought (CoT) trajectory collection.
 
@@ -37,7 +37,7 @@ The 887 questions reference 1,357 unique evidence pages from 460 documents. Of t
 
 See [data_bench/README.md](data_bench/README.md) for fields, answer formats, and loading examples. Sample IDs are unique within each task file, so use `(task, id)` when combining tasks. The inference entry point maps the fact-verification filename to the internal task name `fact_verify`.
 
-The benchmark annotations are available in `data_bench/`. We will release the annual-report corpus resources and a source manifest soon. The manifest will list the industries, companies, and annual-report years used in the corpus, with access instructions provided in this repository.
+The benchmark annotations are available in `data_bench/`. Download the report PDFs from [sqyang/FinMRAGBench-Corpus on Hugging Face](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus). The corpus covers 10 industries and 127 companies. Its [manifest](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus/blob/main/manifest.jsonl) records each report's SEC source, report period, filing date, page count, and SHA-256 checksum; [companies.csv](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus/blob/main/companies.csv) lists company and year coverage.
 
 When preparing page images, preserve the original page numbering and filenames to match the evidence annotations. Trained model weights and training trajectories are not included in this release.
 
@@ -75,17 +75,25 @@ The model variables accept a Hugging Face model ID or a local directory. Local g
 
 ## Prepare the retrieval corpus
 
-Arrange the corpus as follows:
+Download the PDFs from the root of this repository using the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli). If needed, install the CLI in a separate download environment with `python -m pip install -U huggingface_hub`.
+
+```bash
+hf download sqyang/FinMRAGBench-Corpus --repo-type dataset --revision 8f5c8cf7b972ce271d259e45488a1d208d503cf9 --include "pdf/*" --local-dir FinMRAGAgent/data/FinanceReport
+```
+
+The command pins the released paper snapshot and places all 723 reports (about 1.36 GiB) in `FinMRAGAgent/data/FinanceReport/pdf/`. Page images, OCR files, and retrieval indexes must be prepared locally. The resulting layout is:
 
 ```text
 FinMRAGAgent/data/FinanceReport/
-  pdf/                   Original report PDFs
+  pdf/                   Downloaded report PDFs rendered from SEC filing HTML
   img/                   TICKER_10K_YEAR_PAGE.jpg
   text_clean/            Matching TICKER_10K_YEAR_PAGE.txt OCR files
   colqwen_ingestion/      Generated .node files
 ```
 
-`FinMRAGAgent/scripts/pdf2images.py` includes a page-rendering example. The script counts PDF pages by default; enable the rendering block to create page images. QA synthesis also requires OCR text in `text_clean/`. An OCR pipeline is not included.
+`FinMRAGAgent/scripts/pdf2images.py` includes a page-rendering example. Run it from `FinMRAGAgent/`; the script counts PDF pages by default, so enable the rendering block to create page images. Keep PDF filenames and page order unchanged, and use 1-based page numbers for the image filenames to match `evidence_pages`. The year in `TICKER_10K_YEAR.pdf` is the calendar year of the report period end, which may differ from the company's fiscal-year label. QA synthesis also requires OCR text in `text_clean/`. An OCR pipeline is not included.
+
+The [dataset card](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus) documents date conventions, source metadata, and the snapshot's collection history. The reports are third-party materials; see the [corpus rights notice](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus/blob/main/RIGHTS.md) for reuse terms and contact information.
 
 Build page embeddings:
 
@@ -226,4 +234,4 @@ For questions about the benchmark, code, or data, please contact Shouqing Yang a
 
 The code builds on [ViDoRAG](https://github.com/Alibaba-NLP/ViDoRAG), ColPali/ColQwen2, VisRAG-Ret, LlamaIndex, DePlot, and Pix2Struct. Third-party copyright and license headers are retained.
 
-The code and benchmark annotations are released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for included third-party code. Model weights and annual-report resources are distributed separately under their respective terms.
+The code and benchmark annotations are released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for included third-party code. This license does not extend to the third-party annual reports in the [retrieval corpus](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus); see its [rights notice](https://huggingface.co/datasets/sqyang/FinMRAGBench-Corpus/blob/main/RIGHTS.md). Model weights are distributed separately under their respective terms.
